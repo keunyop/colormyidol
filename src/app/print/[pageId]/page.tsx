@@ -1,0 +1,32 @@
+import { notFound } from "next/navigation";
+import { getArtwork } from "@/lib/catalog";
+import { sizeSchema, uuid } from "@/lib/validation";
+import { PrintViewer } from "@/components/print-viewer";
+export const dynamic = "force-dynamic";
+export const metadata = {
+  title: "Print your coloring page",
+  robots: { index: false, follow: false },
+};
+export default async function Print({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ pageId: string }>;
+  searchParams: Promise<{ size?: string }>;
+}) {
+  const { pageId } = await params;
+  const size = sizeSchema.safeParse((await searchParams).size || "letter");
+  if (!uuid.safeParse(pageId).success || !size.success) notFound();
+  const p = await getArtwork(pageId);
+  if (!p) notFound();
+  return (
+    <div className="container page-space">
+      <h1>Print: {p.title}</h1>
+      <p>
+        {size.data === "letter" ? "US Letter · 8.5 × 11 inches" : "A4 · 210 × 297 mm"} · Free
+        watermarked PDF
+      </p>
+      <PrintViewer url={`/api/downloads/${p.id}?size=${size.data}&inline=1`} />
+    </div>
+  );
+}

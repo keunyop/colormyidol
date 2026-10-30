@@ -1,0 +1,8 @@
+node_modules
+.next
+.data
+.tools
+test-results
+package-lock.json
+content/demo-originals
+supabase
