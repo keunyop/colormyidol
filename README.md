@@ -8,4 +8,4 @@ Guests choose line art, a colored version or the original reference using the do
 
 The app uses the `colormyidol` schema, including atomic entitlement and credit functions. User conversions run inside a bounded Vercel request. The separate operator worker processes editorial preparation jobs. Production requires the accounts and configuration in [deployment setup](docs/DEPLOYMENT.md).
 
-Run `npm test`, `npm run typecheck` and `npm run build`. With the local server running, `npm run test:browser` checks desktop and mobile using installed Chrome. Set `TEST_BASE_URL` to use another port. Run the browser suite only against a disposable local catalog because one test temporarily withdraws a sample.
+Run `npm test`, `npm run typecheck` and `npm run build`. With the local server running, `npm run test:browser` checks desktop and mobile using installed Chrome. Set `TEST_BASE_URL` to use another port. Run the browser suite only against a disposable local catalog because one test temporarily withdraws a sample
