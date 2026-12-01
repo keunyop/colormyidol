@@ -1,16 +1,25 @@
-import { serviceClient } from "../supabase/service";
+import { S3Client, GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import type { AssetManifest } from "../types";
-export const PRIVATE_BUCKET = "artwork-private";
+const s3 = new S3Client({});
+function bucket() {
+  if (!process.env.AWS_S3_BUCKET) throw new Error("Private AWS S3 bucket is not configured.");
+  return process.env.AWS_S3_BUCKET;
+}
 export async function putPrivate(key: string, bytes: Buffer, contentType: string) {
-  const { error } = await serviceClient()
-    .storage.from(PRIVATE_BUCKET)
-    .upload(key, bytes, { contentType, upsert: true, cacheControl: "0" });
-  if (error) throw new Error(`Private asset upload failed: ${error.message}`);
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: bucket(),
+      Key: key,
+      Body: bytes,
+      ContentType: contentType,
+      CacheControl: "private, no-store",
+    }),
+  );
 }
 export async function readPrivate(key: string) {
-  const { data, error } = await serviceClient().storage.from(PRIVATE_BUCKET).download(key);
-  if (error || !data) throw new Error("Prepared asset is unavailable.");
-  return Buffer.from(await data.arrayBuffer());
+  const result = await s3.send(new GetObjectCommand({ Bucket: bucket(), Key: key }));
+  if (!result.Body) throw new Error("Prepared asset is unavailable.");
+  return Buffer.from(await result.Body.transformToByteArray());
 }
 export async function storePrepared(
   pageId: string,

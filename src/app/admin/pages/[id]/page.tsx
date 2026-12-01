@@ -229,6 +229,11 @@ export default async function Editor({
                 <option value="rejected">Rejected</option>
               </select>
             </label>
+            <label>
+              <input type="checkbox" name="share_original" defaultChecked={source.share_original} />{" "}
+              I have distribution rights to include the original photo in public previews and
+              downloads.
+            </label>
             <button className="button">Save rights review</button>
           </fieldset>
         </form>
@@ -287,7 +292,26 @@ export default async function Editor({
           </form>
         </section>
         <section className="admin-panel">
-          <h2>Or import line art</h2>
+          <h2>Import artwork versions</h2>
+          <form
+            className="admin-form"
+            action="/api/admin/mutate"
+            method="post"
+            encType="multipart/form-data"
+          >
+            <Hidden id={id} action="upload-colored" />
+            <label>
+              Colored example
+              <input
+                type="file"
+                name="file"
+                accept="image/png,image/jpeg,image/webp"
+                required
+                disabled={locked}
+              />
+            </label>
+            <button disabled={locked}>Save colored example</button>
+          </form>
           <p className="fine-print">
             Import an externally created, permitted raster illustration through the same review
             process. Use roughly 2400 × 3100 pixels for full-page detail near 300 DPI. Upscaling

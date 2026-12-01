@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
+  outputFileTracingIncludes: { "/*": [".data/studio/**/*"] },
   poweredByHeader: false,
   serverExternalPackages: ["sharp"],
   experimental: { serverActions: { bodySizeLimit: "14mb" } },

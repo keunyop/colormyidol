@@ -1,63 +1,47 @@
 import { readFile } from "node:fs/promises";
-import sharp from "sharp";
 import { serviceClient } from "../src/lib/supabase/service";
 import { prepareAssets } from "../src/lib/assets/pipeline";
-import { hash } from "../src/lib/assets/raster";
 import { putPrivate, storePrepared } from "../src/lib/assets/storage";
+import { hash } from "../src/lib/assets/raster";
+const catalog = JSON.parse(await readFile("content/studio-catalog.json", "utf8"));
 const db = serviceClient();
-const catalog = JSON.parse(await readFile("content/demo-catalog.json", "utf8"));
-async function checked<T extends { error: unknown }>(r: PromiseLike<T>) {
-  const value = await r;
-  if (value.error) throw new Error(JSON.stringify(value.error));
-  return value;
-}
-for (const collection of catalog.collections) {
-  await checked(
-    db.from("collections").upsert(collection, { onConflict: "id", ignoreDuplicates: true }),
-  );
-}
+const collections = await db
+  .from("collections")
+  .upsert(catalog.collections, { onConflict: "id", ignoreDuplicates: true });
+if (collections.error) throw collections.error;
 for (const p of catalog.pages) {
-  const { data: existing } = await checked(
-    db.from("pages").select("id").eq("id", p.id).maybeSingle(),
+  const existing = await db.from("pages").select("id").eq("id", p.id).maybeSingle();
+  if (existing.error) throw existing.error;
+  if (existing.data) continue;
+  const [line, colored, original] = await Promise.all(
+    [p.sourceFile, p.coloredSourceFile, p.originalFile].map((file) => readFile(file)),
   );
-  if (existing) {
-    console.log(`Skipping existing demo ${p.slug}.`);
-    continue;
-  }
-  const { sourceFile, collectionSlugs, published_at: _, ...metadata } = p;
-  await checked(db.from("pages").insert({ ...metadata, status: "draft", is_demo: true }));
-  const input = await sharp(await readFile(sourceFile))
-    .png()
-    .toBuffer();
-  const sourceKey = `sources/${p.id}/demo-original.png`;
-  await putPrivate(sourceKey, input, "image/png");
-  await checked(
-    db
-      .from("sources")
-      .insert({
-        page_id: p.id,
-        owner_source: "Original repository-authored fictional demo illustration",
-        evidence: `Repository file: ${sourceFile}. See content/DEMO-PROVENANCE.md; no external photo or fabricated permission document. Human production review is still required.`,
-        line_art_key: sourceKey,
-        source_key: sourceKey,
-        input_hash: hash(input),
-        rights_status: "pending",
-      }),
+  const prefix = "sources/" + p.id + "/";
+  const source = {
+    line: prefix + "line.png",
+    colored: prefix + "colored.png",
+    original: prefix + "original.png",
+    hash: hash(original),
+    evidence:
+      "Original studio reference generated for ColorMyIdol. Repository source: " + p.originalFile,
+  };
+  await Promise.all([
+    putPrivate(source.line, line, "image/png"),
+    putPrivate(source.colored, colored, "image/png"),
+    putPrivate(source.original, original, "image/png"),
+  ]);
+  const manifest = await storePrepared(
+    p.id,
+    await prepareAssets(line, p.attribution, colored, original),
   );
-  const manifest = await storePrepared(p.id, await prepareAssets(input));
-  await checked(
-    db.from("asset_versions").insert({ page_id: p.id, version: manifest.version, manifest }),
-  );
-  await checked(db.from("pages").update({ asset_version: manifest.version }).eq("id", p.id));
-  await checked(
-    db
-      .from("page_collections")
-      .insert(
-        collectionSlugs.map((slug: string) => ({
-          page_id: p.id,
-          collection_id: catalog.collections.find((c: { slug: string }) => c.slug === slug).id,
-        })),
-      ),
-  );
-  console.log(`Imported ${p.slug} as a private demo draft. No reviews were invented.`);
+  const { error } = await db.rpc("import_studio", {
+    p_page: p,
+    p_source: source,
+    p_manifest: manifest,
+    p_collections: catalog.collections
+      .filter((c: { slug: string }) => p.collectionSlugs.includes(c.slug))
+      .map((c: { id: string }) => c.id),
+  });
+  if (error) throw error;
+  console.log("Imported studio draft: " + p.slug);
 }

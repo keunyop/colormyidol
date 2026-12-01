@@ -1,7 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "npm run build",
-  "installCommand": "npm ci",
-  "functions": { "src/app/api/**/*.ts": { "maxDuration": 60 } }
+  "buildCommand": "npm run seed:demo && npm run build",
+  "installCommand": "npm ci"
 }

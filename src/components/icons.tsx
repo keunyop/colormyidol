@@ -1,11 +1,28 @@
 export function Icon({
   name,
-  size = 20,
+  size = 18,
 }: {
-  name: "search" | "arrow" | "download" | "print" | "star" | "check" | "music" | "spark";
+  name:
+    | "search"
+    | "arrow"
+    | "download"
+    | "print"
+    | "star"
+    | "check"
+    | "music"
+    | "spark"
+    | "upload"
+    | "close";
   size?: number;
 }) {
   const paths = {
+    upload: (
+      <>
+        <rect x="3" y="5" width="18" height="16" rx="3" />
+        <path d="M12 15V2m-4 4 4-4 4 4M7 17h10" />
+      </>
+    ),
+    close: <path d="m6 6 12 12M6 18 18 6" />,
     search: (
       <>
         <circle cx="10.5" cy="10.5" r="6.5" />
@@ -50,7 +67,7 @@ export function Icon({
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.7"
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

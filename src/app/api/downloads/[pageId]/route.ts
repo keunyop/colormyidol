@@ -1,10 +1,4 @@
-import {
-  authorizeDownload,
-  consumeLimit,
-  countDownload,
-  privateHeaders,
-  readPublicDerivative,
-} from "@/lib/downloads";
+import { authorizeDownload, consumeLimit, countDownload, privateHeaders } from "@/lib/downloads";
 import { sizeSchema, uuid, safeFilename } from "@/lib/validation";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,7 +9,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ page
   if (
     !uuid.safeParse(pageId).success ||
     !size.success ||
-    [...query.keys()].some((k) => !["size", "inline"].includes(k)) ||
+    [...query.keys()].some((k) => !["size", "inline", "kind"].includes(k)) ||
     (query.has("inline") && query.get("inline") !== "1")
   )
     return Response.json(
@@ -28,24 +22,27 @@ export async function GET(request: Request, { params }: { params: Promise<{ page
         { error: "Too many requests. Please try again in 10 minutes." },
         { status: 429, headers: { ...privateHeaders, "Retry-After": "600" } },
       );
-    const authorized = await authorizeDownload(pageId, size.data);
+    const authorized = await authorizeDownload(pageId, size.data, query.get("kind") || "line");
     if (!authorized)
       return Response.json(
         { error: "This printable is unavailable." },
         { status: 404, headers: privateHeaders },
       );
-    await countDownload(pageId, false);
-    const bytes = await readPublicDerivative(authorized.page, authorized.name);
+    if (!authorized.page.creation) await countDownload(pageId, false);
+    const bytes = await authorized.read();
     // Recheck after storage I/O so unpublishing wins while an object is being fetched.
-    if (!(await authorizeDownload(pageId, size.data)))
+    if (
+      (await authorizeDownload(pageId, size.data, query.get("kind") || "line"))?.name !==
+      authorized.name
+    )
       return new Response(null, { status: 404, headers: privateHeaders });
-    await countDownload(pageId, true);
+    if (!authorized.page.creation) await countDownload(pageId, true);
     return new Response(new Uint8Array(bytes), {
       headers: {
         ...privateHeaders,
         "Content-Type": "application/pdf",
         "Content-Length": String(bytes.length),
-        "Content-Disposition": `${query.get("inline") === "1" ? "inline" : "attachment"}; filename="${safeFilename(authorized.page.slug, size.data)}"`,
+        "Content-Disposition": `${query.get("inline") === "1" ? "inline" : "attachment"}; filename="${safeFilename(authorized.page.slug + "-" + (query.get("kind") || "line"), size.data)}"`,
       },
     });
   } catch {

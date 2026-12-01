@@ -1,3 +1,7 @@
+# Historical Phase 1 roadmap
+
+The following is the earlier planning record. Current features and release requirements are in [deployment setup](DEPLOYMENT.md).
+
 # Roadmap
 
 Phase 1 is a reviewed, guest-accessible printable catalog with a private operator studio.

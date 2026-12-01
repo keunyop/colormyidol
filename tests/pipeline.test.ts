@@ -17,19 +17,19 @@ import {
 } from "../src/lib/generation/provider";
 import { filterCatalog, paginate, filterHref } from "../src/lib/search";
 import type { Catalog, AssetManifest } from "../src/lib/types";
-const catalog: Catalog = JSON.parse(await readFile(".data/demo/catalog.json", "utf8"));
-test("12 unique demos cover all difficulties and styles; aliases and URL filters work", () => {
-  assert.equal(catalog.pages.length, 12);
-  assert.equal(new Set(catalog.pages.map((p) => p.id)).size, 12);
-  assert.equal(new Set(catalog.pages.map((p) => p.difficulty)).size, 3);
-  assert.equal(new Set(catalog.pages.map((p) => p.style)).size, 3);
-  assert.ok(filterCatalog(catalog, { q: "Nova" }).length >= 2);
-  assert.ok(filterCatalog(catalog, { q: "Moonlight" }).length >= 3);
+const catalog: Catalog = JSON.parse(await readFile(".data/studio/catalog.json", "utf8"));
+test("original studio catalog supports all launch categories and URL filters", () => {
+  assert.equal(catalog.pages.length, 4);
+  assert.equal(new Set(catalog.pages.map((p) => p.id)).size, 4);
+  for (const category of ["sports", "kpop", "babies", "pets"])
+    assert.equal(filterCatalog(catalog, { category }).length, 1);
+  assert.equal(filterCatalog(catalog, { q: "dog" })[0].slug, "bandana-corgi");
+  assert.ok(catalog.pages.every((p) => p.hasOriginalPreview && !p.sourceCredit));
   const easy = filterCatalog(catalog, { difficulty: "Easy" });
   assert.ok(easy.length > 0);
   assert.ok(easy.every((p) => p.difficulty === "Easy"));
   assert.equal(filterCatalog(catalog, { q: "missing-giraffe" }).length, 0);
-  assert.equal(paginate(catalog.pages, "2").items.length, 4);
+  assert.equal(paginate(catalog.pages, "2", 3).items.length, 1);
   assert.equal(
     filterHref("/search", { q: "Nova", style: "Portrait" }, { page: "2" }),
     "/search?q=Nova&style=Portrait&page=2",
@@ -43,11 +43,11 @@ test("12 unique demos cover all difficulties and styles; aliases and URL filters
 test("real PDFs have correct media boxes, safe margins, and only flattened watermarked image data", async () => {
   const examples = [
     catalog.pages.find((p) => p.difficulty === "Easy")!,
-    catalog.pages.find((p) => p.style === "Chibi")!,
+    catalog.pages.find((p) => p.slug === "match-day")!,
     catalog.pages.find((p) => p.difficulty === "Detailed")!,
   ];
   for (const p of examples) {
-    const dir = path.join(".data/demo", p.id, p.asset_version);
+    const dir = path.join(".data/studio", p.id, p.asset_version);
     const manifest: AssetManifest = JSON.parse(
       await readFile(path.join(dir, "manifest.json"), "utf8"),
     );
@@ -71,7 +71,9 @@ test("real PDFs have correct media boxes, safe margins, and only flattened water
       const box = fittedBox(manifest.width, manifest.height, size);
       assert.ok(box.x >= MARGIN - 0.01);
       assert.ok(box.y >= MARGIN - 0.01);
-      assert.ok(manifest.dpi[size] >= 300);
+      // Preserve native generated pixels; do not inflate print resolution by upscaling.
+      assert.equal(manifest.dpi[size], Math.round(manifest.width / (box.width / 72)));
+      assert.ok(manifest.dpi[size] >= 140);
       const objects = page.node.Resources()!.lookup(PDFName.of("XObject"));
       assert.ok(objects);
       let images = 0;
@@ -91,6 +93,45 @@ test("real PDFs have correct media boxes, safe margins, and only flattened water
     }
   }
 });
+test("all studio pages have distinct colored previews, matching dimensions, and uncolored print rasters", async () => {
+  const hashes = new Set<string>();
+  for (const page of catalog.pages) {
+    assert.equal(page.hasColoredPreview, true);
+    const dir = path.join(".data/studio", page.id, page.asset_version);
+    const manifest: AssetManifest = JSON.parse(
+      await readFile(path.join(dir, "manifest.json"), "utf8"),
+    );
+    const colored = await readFile(path.join(dir, "colored-preview.webp"));
+    assert.equal(hash(colored), manifest.hashes["colored-preview.webp"]);
+    hashes.add(hash(colored));
+    const line = await readFile(path.join(dir, "preview.webp"));
+    const [colorMeta, lineMeta] = await Promise.all([
+      sharp(colored).metadata(),
+      sharp(line).metadata(),
+    ]);
+    assert.equal(colorMeta.width, lineMeta.width);
+    assert.equal(colorMeta.height, lineMeta.height);
+    async function chroma(bytes: Buffer) {
+      const { data, info } = await sharp(bytes)
+        .resize(80)
+        .removeAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      let total = 0;
+      for (let i = 0; i < data.length; i += info.channels)
+        total +=
+          Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]);
+      return total / (info.width * info.height);
+    }
+    assert.ok((await chroma(colored)) > 15, `${page.slug} needs real color`);
+    assert.ok(
+      (await chroma(await readFile(path.join(dir, "free.png")))) < 5,
+      `${page.slug} printable must stay uncolored`,
+    );
+  }
+  assert.equal(hashes.size, 4);
+});
+
 test("raster uploads reject spoofed SVG, tiny images, and strip EXIF", async () => {
   assert.equal(rasterSignature(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>')), null);
   await assert.rejects(

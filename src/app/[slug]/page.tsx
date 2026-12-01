@@ -7,7 +7,7 @@ import { filterCatalog, paginate } from "@/lib/search";
 import { metadata } from "@/lib/seo";
 const info: Record<string, { title: string; description: string }> = {
   "printing-guide": {
-    title: "A happy little guide to printing",
+    title: "Your guide to a great print",
     description:
       "Choose US Letter or A4, check your margins, and get a crisp coloring page from your home printer.",
   },
@@ -116,239 +116,17 @@ function Content({ slug }: { slug: string }) {
         </>
       );
     case "for-parents":
-      return (
-        <>
-          <p>
-            ColorMyIdol offers printable coloring pages for music fans, including children and
-            families. Pick an illustration, choose a paper size, and download a free PDF. You do not
-            need an account.
-          </p>
-          <h2>Choose the page together</h2>
-          <p>
-            Browse the preview to see whether its style and amount of detail feel right. Difficulty
-            means illustration complexity. It is not a claim about health, learning, or development.
-          </p>
-          <h2>A quiet, simple experience</h2>
-          <p>
-            There are no public photo uploads, comments, social profiles, newsletter gates, or live
-            ads in Phase 1. We do not ask children for their names, birthdays, schools, photos, or
-            email addresses.
-          </p>
-          <h2>What is in a free PDF?</h2>
-          <p>
-            A single coloring page, correctly sized for US Letter or A4. It includes a small
-            flattened ColorMyIdol watermark and any attribution the artwork requires. You can print
-            it without waiting for an image to be generated.
-          </p>
-          <h2>Have a concern?</h2>
-          <p>
-            A parent or guardian can report a content or rights concern on our{" "}
-            <Link href="/contact">contact page</Link>. Please do not include a child’s personal
-            information.
-          </p>
-          {site.demo && (
-            <div className="callout">
-              This development gallery uses original fictional performers. They are not real K-pop
-              idols or pop stars.
-            </div>
-          )}
-        </>
-      );
+      return <><p>Families can browse and print free coloring pages without an account. Adults should manage photo uploads, account creation and purchases for their family.</p><p>Choose private storage for family photos. Public sharing includes the original image and allows other visitors to download it.</p></>;
     case "about":
-      return (
-        <>
-          <p>
-            ColorMyIdol brings a love of music to a blank sheet of paper. Our idea is simple: find a
-            favorite collection, choose the amount of detail you enjoy, and print something you can
-            make your own.
-          </p>
-          <p>
-            Our studio prepares illustrations before they appear in the catalog. Every published
-            work needs a rights review, a human content review, and ready-to-print files. Clicking
-            Download never starts image generation.
-          </p>
-          <h2>Color your favorite stars.</h2>
-          <p>
-            Portraits, chibi characters, and stage scenes leave room for an imagined outfit, a new
-            palette, or a colorful background. Whether you call it coloring or colouring, the
-            creative choices are yours.
-          </p>
-          {site.demo && (
-            <div className="callout">
-              You are viewing our development collection of 12 original fictional music-themed
-              illustrations. Real artist collections will be added only after suitable rights
-              review.
-            </div>
-          )}
-          <h2>The operator</h2>
-          <p>{site.operator || "Operator information will be configured before public launch."}</p>
-          <Link href="/contact">Get in touch →</Link>
-        </>
-      );
+      return <><p>Color What You Love. Explore fictional K-pop performers, sports scenes, babies and pets, or turn your own photo into an AI coloring page.</p><p>Our studio samples use AI-generated references. Community artwork is shared by its creators.</p></>;
     case "contact":
-      return (
-        <>
-          <p>
-            Parents, guardians, and rights holders can contact the operator about a printable, an
-            accessibility issue, or content that should be reviewed.
-          </p>
-          <div className="callout">
-            {site.operator && (
-              <p>
-                <strong>Operator:</strong> {site.operator}
-              </p>
-            )}
-            {contact}
-          </div>
-          <h2>Help us find the right page</h2>
-          <p>
-            Include the page URL, a brief explanation, and the information needed to understand the
-            concern. For a rights report, describe the work and your relationship to it. Please do
-            not send child names, schools, birthdays, or photographs of children.
-          </p>
-          <p>
-            This page does not submit messages. If a contact email is configured, its link opens
-            your email app. A message is sent only when you choose to send it there.
-          </p>
-          <h2>Printing trouble?</h2>
-          <p>
-            Check the <Link href="/printing-guide">printing guide</Link> for paper sizing and
-            browser PDF tips.
-          </p>
-        </>
-      );
+      return <><p>For help, billing questions, privacy requests or a copyright report, contact {contact}.</p><p>Include the artwork URL and a short description. Keep payment details and private photos out of email.</p></>;
     case "privacy":
-      return (
-        <>
-          <p>
-            This notice describes Phase 1 as implemented. The operator is{" "}
-            {site.operator || "not yet configured"}. Questions can be directed to {contact}.
-          </p>
-          <h2>Public browsing</h2>
-          <p>
-            The public site does not require accounts or collect names, schools, birthdays, selfies,
-            email addresses, or precise locations. There are no public upload forms, comments,
-            advertising identifiers, marketing pixels, cross-site trackers, session replay, or
-            Google Analytics.
-          </p>
-          <h2>Download security and counters</h2>
-          <p>
-            The server applies short-term abuse limits. Behind a configured trusted proxy, an IP
-            address is transiently used to create a keyed hash that changes daily. Raw IPs are not
-            stored in our aggregate counters. Rate-limit entries expire after 10 minutes (login
-            limits after 15 minutes); expired entries are deleted on the next security check and
-            during worker recovery. If the service is idle, expired records can remain until that
-            next cleanup. Without a trusted proxy, a shared bucket is used instead of trusting
-            visitor-supplied IP headers.
-          </p>
-          <p>
-            Aggregate daily counters record successful download authorizations and PDF responses
-            prepared by the server. They do not identify visitors or prove a completed download or
-            print. Counters have no automatic deletion schedule in Phase 1.
-          </p>
-          <h2>Infrastructure and logs</h2>
-          <p>
-            The hosting provider and Supabase may process request information, including IP
-            addresses, timestamps, authentication events, and technical errors, under their own
-            logging and retention settings. The operator must review those settings and publish the
-            configured retention before launch. Application code avoids putting source photos,
-            permission evidence, credentials, or visitor IP addresses into logs.
-          </p>
-          <h2>Studio administration</h2>
-          <p>
-            Only invited administrators can sign in. Supabase Auth uses session cookies for the
-            protected studio. Admin email addresses, account identifiers, review history, source
-            material, and permission evidence are held privately for content operations. The public
-            site does not create visitor accounts.
-          </p>
-          <h2>Image generation</h2>
-          <p>
-            When an operator explicitly queues generation, the permitted source image and
-            transformation instructions are sent to the configured OpenAI image-editing API. This
-            never happens during public downloads. Provider data handling and retention depend on
-            the operator’s account and settings; the operator must verify permission for this
-            processing and applicable provider terms before enabling it. Private source and job
-            records are retained until the operator removes them under an established retention
-            process.
-          </p>
-          <h2>Contact and children</h2>
-          <p>
-            Email you send is handled by your and the operator’s email providers. Please do not
-            include children’s personal information. A parent or guardian can request review or
-            deletion of information through the contact route.
-          </p>
-          <p>
-            This document is an implementation description. It is not a claim of automatic legal
-            compliance. Operator details, infrastructure retention, and provider settings remain
-            launch requirements.
-          </p>
-        </>
-      );
+      return <><p>Vercel serves the site. Supabase stores account information, visibility choices, conversion records and point balances. AWS S3 stores the image files and printable versions. The image provider receives your photo and prompt when you request a conversion.</p><p>Private creations appear in your signed-in library. Choosing public sharing makes the original image, colored example and coloring page available to visitors. You can withdraw a public creation from your account. People who already downloaded it can keep their copies.</p><p>Stripe handles payments when billing is enabled. Optional Google Analytics measures visits to gallery pages and Google AdSense serves advertising when enabled. Use Privacy choices to change your selection. We use account cookies, short-lived abuse limits and aggregate download counts to operate the service.</p><p>Contact {contact} about access or deletion.</p></>;
     case "terms":
-      return (
-        <>
-          <p>
-            Use ColorMyIdol to browse and print the available coloring pages for personal, family,
-            or noncommercial classroom coloring. Keep the small watermark and any required
-            attribution intact.
-          </p>
-          <h2>Respect the artwork</h2>
-          <p>
-            Do not resell the downloads, claim them as your own, remove required attribution, or
-            distribute them as your own catalog. Artist names and marks, where reviewed for use,
-            belong to their respective owners. Publication does not imply an endorsement.
-          </p>
-          <h2>Availability</h2>
-          <p>
-            Pages may be corrected or withdrawn. Previously downloaded copies cannot be recalled. A
-            watermark identifies the free version; it does not prevent every form of copying or
-            redistribution.
-          </p>
-          <h2>Use the service considerately</h2>
-          <p>
-            Do not bypass access controls, automate abusive downloading, or attempt to access
-            private source files. There are no paid subscriptions or public accounts in Phase 1.
-          </p>
-          <h2>Questions</h2>
-          <p>
-            Contact the operator through <Link href="/contact">Contact & report a concern</Link>.
-            These draft operational terms must be reviewed by the operator before public launch.
-          </p>
-        </>
-      );
+      return <><p>Use printables for personal coloring. Only upload photos you are entitled to process. For public sharing, make sure you have the necessary rights to distribute the photo and all derived versions.</p><p>Your first completed conversion is free. Each later conversion uses one point unless you have an active subscription. A one-point download unlock covers all versions of that artwork. Active subscriptions include watermark-free downloads. Stripe Checkout shows the price and renewal interval before purchase. Manage renewals from My account.</p></>;
     case "copyright":
-      return (
-        <>
-          <p>
-            Artwork is published only after recorded rights and content reviews. A fan-art
-            disclaimer is not a substitute for permission. Source-photo permission is considered
-            separately from recognizable likenesses, names, logos, and trademarks.
-          </p>
-          <h2>How our studio reviews a work</h2>
-          <p>
-            The operator records the source and owner, permission or license evidence, permitted
-            transformations and distribution, monetization limits, attribution, expiry, territory,
-            and a reviewer. The original photo and review evidence remain private.
-          </p>
-          <p>
-            Every illustration is checked for recognizable subject details, anatomy, appropriate
-            clothing, usable coloring areas, printable margins, and print quality before it can be
-            approved. Required attribution stays in all exports.
-          </p>
-          <h2>Development artwork</h2>
-          <p>
-            The included demonstration set contains original fictional music-themed characters and
-            scenes. It does not depict or claim to depict real artists. No scraped album covers,
-            social-media photographs, competitor art, or official logos are used as seed content.
-          </p>
-          <h2>Report a concern</h2>
-          <p>
-            Provide the artwork URL and a concise explanation of the right or work involved via our{" "}
-            <Link href="/contact">contact route</Link>. Include enough information to evaluate the
-            claim without sending unnecessary personal data.
-          </p>
-        </>
-      );
+      return <><p>Studio samples feature fictional subjects. A photo and the likeness of a person in it can carry separate rights. Transforming an image does not automatically grant permission to publish it.</p><p>Public sharing includes the original photo. Choose private storage if you lack permission to distribute any version. To report a work, send the artwork URL, the right involved and your contact information to {contact}.</p></>;
     default:
       return null;
   }
@@ -375,7 +153,7 @@ export default async function InfoPage({
       <div className="container page-space">
         <Breadcrumbs items={[{ label: title }]} />
         <div className="page-heading">
-          <p className="eyebrow violet">FIND YOUR VIBE</p>
+          <p className="eyebrow">Pick your world</p>
           <h1>{title}</h1>
           <p>
             {category === "kpop"
@@ -384,7 +162,7 @@ export default async function InfoPage({
           </p>
           {site.demo && (
             <p className="demo-note">
-              These development collections feature fictional performers, not real celebrities.
+              Studio samples use AI-generated reference images.
             </p>
           )}
         </div>
@@ -422,7 +200,7 @@ export default async function InfoPage({
     <div className="container page-space">
       <Breadcrumbs items={[{ label: slug.replaceAll("-", " ") }]} />
       <article className="prose">
-        <p className="eyebrow violet">THE COLORMYIDOL STUDIO</p>
+        <p className="eyebrow">The ColorMyIdol studio</p>
         <h1>{info[slug].title}</h1>
         <Content slug={slug} />
       </article>

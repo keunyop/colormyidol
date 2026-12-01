@@ -6,9 +6,9 @@ sys.path.insert(0, str(Path('.tools/pdf').resolve()))
 import pymupdf
 from PIL import Image, ImageDraw
 
-catalog = json.loads(Path('.data/demo/catalog.json').read_text(encoding='utf-8'))
+catalog = json.loads(Path('.data/studio/catalog.json').read_text(encoding='utf-8'))
 examples = [next(p for p in catalog['pages'] if p['difficulty'] == 'Easy'),
-            next(p for p in catalog['pages'] if p['style'] == 'Chibi'),
+            next(p for p in catalog['pages'] if p['difficulty'] == 'Medium'),
             next(p for p in catalog['pages'] if p['difficulty'] == 'Detailed')]
 out = Path('test-results/pdf-review')
 out.mkdir(parents=True, exist_ok=True)
@@ -16,7 +16,7 @@ sheet = Image.new('RGB', (1230, 1170), '#e9e5df')
 draw = ImageDraw.Draw(sheet)
 for col, artwork in enumerate(examples):
     for row, size in enumerate(('letter', 'a4')):
-        pdf = Path('.data/demo') / artwork['id'] / artwork['asset_version'] / f'free-{size}.pdf'
+        pdf = Path('.data/studio') / artwork['id'] / artwork['asset_version'] / f'free-{size}.pdf'
         doc = pymupdf.open(pdf)
         pix = doc[0].get_pixmap(matrix=pymupdf.Matrix(1, 1), alpha=False)
         destination = out / f'{artwork["slug"]}-{size}.png'

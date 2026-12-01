@@ -21,7 +21,7 @@ export async function GET() {
       "/copyright",
     ])
       urls.push(`<url><loc>${escape(canonical(p))}</loc></url>`);
-    for (const category of new Set(catalog.collections.map((c) => c.category)))
+    for (const category of new Set(catalog.collections.map((c) => c.category).filter(c=>c==="kpop"||c==="pop")))
       urls.push(
         `<url><loc>${canonical(category === "kpop" ? "/kpop-coloring-pages" : "/pop-star-coloring-pages")}</loc></url>`,
       );

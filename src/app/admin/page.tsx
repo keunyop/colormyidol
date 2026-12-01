@@ -45,9 +45,7 @@ export default async function Admin({
               </button>
             </form>
           )}
-          <p className="fine-print">
-            Public signup is disabled. There is no demo administrator bypass.
-          </p>
+          <p className="fine-print">Studio access requires an administrator invitation.</p>
         </div>
       </div>
     );
@@ -170,7 +168,11 @@ export default async function Admin({
                 Category
                 <select name="category">
                   <option value="kpop">K-pop</option>
-                  <option value="pop">Pop stars</option>
+                  <option value="pop">Pop</option>
+                  <option value="sports">Sports</option>
+                  <option value="babies">Babies</option>
+                  <option value="pets">Pets</option>
+                  <option value="animals">Animals</option>
                 </select>
               </label>
               <label>

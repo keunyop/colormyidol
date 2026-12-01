@@ -1,39 +1,28 @@
 import Link from "next/link";
+import { ArtworkCardPreview } from "./artwork-preview";
 import type { Artwork, Collection } from "@/lib/types";
 import { previewUrl } from "@/lib/catalog";
 import { filterHref, type Filters } from "@/lib/search";
 import { Icon } from "./icons";
 export function ArtCard({ page, priority = false }: { page: Artwork; priority?: boolean }) {
   return (
-    <article className="art-card">
-      <Link href={`/coloring-pages/${page.slug}`} className="art-link">
-        <div className="art-frame">
-          <span className={`badge badge-${page.difficulty.toLowerCase()}`}>{page.difficulty}</span>
-          <img
-            src={previewUrl(page)}
-            width="900"
-            height="1175"
-            alt={`${page.title} — black-and-white ${page.style.toLowerCase()} coloring illustration`}
-            loading={priority ? "eager" : "lazy"}
-          />
-          <span className="card-open" aria-hidden="true">
-            <Icon name="arrow" />
-          </span>
-        </div>
-        <div className="card-copy">
-          <p className="eyebrow">{page.style}</p>
-          <h3>{page.title}</h3>
-          <p className="card-bottom">
-            Free printable PDF <span aria-hidden="true">↗</span>
-          </p>
-        </div>
-      </Link>
-    </article>
+    <ArtworkCardPreview
+      title={page.title}
+      slug={page.slug}
+      difficulty={page.difficulty}
+      lineUrl={previewUrl(page)}
+      coloredUrl={page.hasColoredPreview ? previewUrl(page) + "&format=colored" : undefined}
+      originalUrl={page.hasOriginalPreview ? previewUrl(page)+"&format=original" : undefined}
+      width={page.previewWidth ?? 900}
+      height={page.previewHeight ?? 1175}
+      priority={priority}
+    />
   );
 }
+
 export function ArtworkGrid({ pages }: { pages: Artwork[] }) {
   return pages.length ? (
-    <div className="art-grid">
+    <div className="image-grid">
       {pages.map((page, i) => (
         <ArtCard key={page.id} page={page} priority={i < 4} />
       ))}
@@ -53,19 +42,32 @@ export function CollectionCard({
   collection,
   count,
   index = 0,
+  preview,
 }: {
   collection: Collection;
   count: number;
   index?: number;
+  preview?: Artwork;
 }) {
   return (
     <Link
       className={`collection-card collection-${index % 4}`}
       href={`/collections/${collection.slug}`}
     >
-      <span className="collection-icon">
-        <Icon name={index % 2 ? "star" : "music"} size={28} />
-      </span>
+      {preview ? (
+        <img
+          className="collection-preview"
+          src={previewUrl(preview)}
+          alt=""
+          width={72}
+          height={92}
+          loading="lazy"
+        />
+      ) : (
+        <span className="collection-number" aria-hidden="true">
+          {String(index + 1).padStart(2, "0")}
+        </span>
+      )}
       <div>
         <h3>{collection.title}</h3>
         <p>

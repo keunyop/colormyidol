@@ -39,7 +39,7 @@ export async function POST(request: Request) {
           title: z.string().min(3).max(100),
           slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
           description: z.string().min(40).max(1200),
-          category: z.enum(["kpop", "pop"]),
+          category: z.enum(["kpop", "pop", "sports", "babies", "pets", "animals"]),
         })
         .parse(Object.fromEntries(form));
       await checked(db.from("collections").insert({ ...data, aliases: list(form.get("aliases")) }));
@@ -146,6 +146,7 @@ export async function POST(request: Request) {
               .from("sources")
               .update({
                 ...values,
+                share_original: form.get("share_original") === "on",
                 expires_at: expires ? new Date(expires).toISOString() : null,
                 rights_status: status,
                 reviewer: status === "approved" ? admin.id : null,
@@ -153,7 +154,11 @@ export async function POST(request: Request) {
               })
               .eq("page_id", id),
           );
-        } else if (action === "upload-source" || action === "import-line-art") {
+        } else if (
+          action === "upload-source" ||
+          action === "import-line-art" ||
+          action === "upload-colored"
+        ) {
           const file = form.get("file");
           if (!(file instanceof File)) throw new Error("Choose an image to upload.");
           if (file.size > MAX_UPLOAD) throw new Error("Upload must be 4 MB or smaller.");
@@ -167,12 +172,15 @@ export async function POST(request: Request) {
                 action === "upload-source"
                   ? {
                       source_key: key,
+                      share_original: false,
                       input_hash: raster.inputHash,
                       rights_status: "pending",
                       reviewer: null,
                       reviewed_at: null,
                     }
-                  : { line_art_key: key },
+                  : action === "upload-colored"
+                    ? { colored_key: key }
+                    : { line_art_key: key },
               )
               .eq("page_id", id),
           );
@@ -220,7 +228,11 @@ export async function POST(request: Request) {
         } else throw new Error("Unknown operation.");
         async function enqueue(kind: "generate" | "prepare", key: string, inputHash: string) {
           const { data: source } = await checked(
-            db.from("sources").select("attribution").eq("page_id", id).single(),
+            db
+              .from("sources")
+              .select("attribution,share_original,source_key,colored_key")
+              .eq("page_id", id)
+              .single(),
           );
           const settings = configuredSettings(page.difficulty, page.style);
           const idem = hash(
@@ -230,6 +242,7 @@ export async function POST(request: Request) {
               key,
               inputHash,
               settings,
+              sourceVariants: source,
               attribution: source?.attribution,
               prompt: PROMPT_VERSION,
             }),

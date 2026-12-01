@@ -19,15 +19,17 @@
     "check:launch": "tsx --env-file=.env.local scripts/check-launch.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1181.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.118.0",
-    "next": "16.4.3",
+    "next": "16.4.6",
     "openai": "7.45.1",
     "pdf-lib": "1.17.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
     "sharp": "0.35.5",
+    "stripe": "23.2.0",
     "zod": "4.6.7"
   },
   "devDependencies": {

@@ -8,27 +8,29 @@ test("browse, filter, choose size, download and reach the same printable in prin
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Your favorite kind/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Color What/ })).toBeVisible();
   await expect(page.locator(".art-frame img").first()).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
   ).toBeTruthy();
   await page.screenshot({ path: `test-results/home-${testInfo.project.name}.png`, fullPage: true });
-  await page.getByRole("link", { name: "Easy designs", exact: true }).click();
-  await expect(page).toHaveURL(/difficulty=Easy/);
-  await page.getByRole("combobox", { name: "Style", exact: true }).selectOption("Chibi");
-  await page.getByRole("button", { name: "Apply filters" }).click();
-  await expect(page).toHaveURL(/style=Chibi/);
+  await page
+    .getByRole("navigation", { name: "Coloring page categories" })
+    .getByRole("link", { name: "K-pop", exact: true })
+    .click();
+  await expect(page).toHaveURL(/category=kpop/);
   await expect(page.locator(".art-card")).toHaveCount(1);
   await page.locator(".art-link").first().click();
-  await expect(page.getByRole("button", { name: "Download Free PDF" })).toBeVisible();
+  await expect(page).toHaveURL(/\/coloring-pages\/lilac-encore$/, { timeout: 15000 });
+  await expect(page.getByRole("button", { name: "Download coloring page PDF" })).toBeVisible();
   await page.getByRole("radio", { name: /A4/ }).check();
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download Free PDF" }).click();
+  await page.getByRole("button", { name: "Download coloring page PDF" }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toContain("a4-colormyidol.pdf");
+  await expect(page.getByRole("status")).toContainText("Your A4 PDF is ready");
   const responsePromise = page.waitForEvent("popup");
-  await page.getByRole("link", { name: "Print", exact: true }).click();
+  await page.getByRole("link", { name: "Print (opens a new tab)", exact: true }).click();
   const printPage = await responsePromise;
   await printPage.waitForLoadState("domcontentloaded");
   await expect(printPage.getByRole("heading", { name: /Print:/ })).toBeVisible();
@@ -61,15 +63,13 @@ test("browse, filter, choose size, download and reach the same printable in prin
     fullPage: true,
   });
 });
-test("search aliases, pagination, empty results, keyboard access and missing pages", async ({
+test("search aliases, categories, empty results, keyboard access and missing pages", async ({
   page,
 }) => {
-  await page.goto("/search?q=Moonlight");
-  await expect(page.locator(".art-card")).toHaveCount(3);
-  await page.goto("/search");
-  await page.getByRole("link", { name: "2", exact: true }).click();
-  await expect(page).toHaveURL(/page=2/);
-  await expect(page.locator(".art-card")).toHaveCount(4);
+  await page.goto("/search?q=corgi");
+  await expect(page.locator(".art-card")).toHaveCount(1);
+  await page.goto("/search?category=sports");
+  await expect(page.locator(".art-card")).toHaveCount(1);
   await page.goto("/search?q=absent-giraffe");
   await expect(page.getByRole("heading", { name: "No pages found just yet" })).toBeVisible();
   const result = await page.goto("/coloring-pages/does-not-exist");
@@ -98,7 +98,7 @@ test("anonymous requests cannot enter admin or request private paths", async ({
   expect(
     (await request.get("/api/downloads/10000000-0000-4000-8000-999999999999?size=letter")).status(),
   ).toBe(404);
-  expect((await request.get("/.data/demo/catalog.json")).status()).toBe(404);
+  expect((await request.get("/.data/studio/catalog.json")).status()).toBe(404);
   expect((await request.get("/content/demo-originals/nova-moon-microphone.svg")).status()).toBe(
     404,
   );
@@ -108,7 +108,7 @@ test("unpublishing removes a previously viewed demo from fresh catalog and asset
   request,
   page,
 }) => {
-  const file = ".data/demo/catalog.json";
+  const file = ".data/studio/catalog.json";
   const original = await readFile(file, "utf8");
   const catalog = JSON.parse(original);
   const artwork = catalog.pages[0];
@@ -121,9 +121,14 @@ test("unpublishing removes a previously viewed demo from fresh catalog and asset
     expect(
       (await request.get(`/api/previews/${artwork.id}?v=${artwork.asset_version}`)).status(),
     ).toBe(404);
+    expect(
+      (
+        await request.get(`/api/previews/${artwork.id}?v=${artwork.asset_version}&format=colored`)
+      ).status(),
+    ).toBe(404);
     expect((await page.goto(`/coloring-pages/${artwork.slug}`))?.status()).toBe(404);
     await page.goto(`/search?q=${encodeURIComponent(artwork.title)}`);
-    await expect(page.locator(".art-card")).toHaveCount(0);
+    await expect(page.locator(`.art-link[href="/coloring-pages/${artwork.slug}"]`)).toHaveCount(0);
   } finally {
     await writeFile(file, original);
   }

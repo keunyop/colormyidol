@@ -17,11 +17,14 @@ before(async () => {
     grant usage on schema public,auth,storage to anon,authenticated,service_role;
     grant select,insert,update,delete on storage.objects to anon,authenticated,service_role;`);
   await db.exec(await readFile("supabase/migrations/20261030225548_phase_one.sql", "utf8"));
-  await db.exec(`insert into auth.users values('${admin}'),('${member}');insert into public.admin_users(user_id) values('${admin}');
-    insert into public.collections(id,slug,title,description,category) values('20000000-0000-4000-8000-000000000001','studio','Studio','An original useful collection introduction for the catalog.','pop');
-    insert into public.pages(id,slug,title,description,difficulty,style) values('${id}','test-art','Test art','An original detailed description with useful coloring guidance.','Easy','Portrait');
-    insert into public.sources(page_id) values('${id}');
-    insert into public.page_collections values('${id}','20000000-0000-4000-8000-000000000001');`);
+  await db.exec(await readFile("supabase/migrations/20261130203400_creator_accounts.sql", "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261130205031_studio_variants.sql", "utf8"));
+  await db.exec("set search_path=colormyidol,public");
+  await db.exec(`insert into auth.users values('${admin}'),('${member}');insert into colormyidol.admin_users(user_id) values('${admin}');
+    insert into colormyidol.collections(id,slug,title,description,category) values('20000000-0000-4000-8000-000000000001','studio','Studio','An original useful collection introduction for the catalog.','pop');
+    insert into colormyidol.pages(id,slug,title,description,difficulty,style) values('${id}','test-art','Test art','An original detailed description with useful coloring guidance.','Easy','Portrait');
+    insert into colormyidol.sources(page_id) values('${id}');
+    insert into colormyidol.page_collections values('${id}','20000000-0000-4000-8000-000000000001');`);
 });
 after(async () => {
   await db.close();
@@ -265,12 +268,41 @@ test("database abuse limits are atomic and counters separate authorization from 
   ).rows[0];
   assert.equal(Number(row.authorizations), 2);
   assert.equal(Number(row.responses_prepared), 1);
-  assert.equal(
-    (
-      await db.query<{ public: boolean }>(
-        "select public from storage.buckets where id='artwork-private'",
-      )
-    ).rows[0].public,
-    false,
+  assert.equal((await db.query("select id from storage.buckets")).rows.length, 0);
+});
+test("credit reservations, refunds, subscription expiry and permanent unlocks", async () => {
+  const first = "90000000-0000-4000-8000-000000000001",
+    second = "90000000-0000-4000-8000-000000000002";
+  async function value(sql: string, args: unknown[] = []) {
+    return (await db.query<{ v: unknown }>(sql, args)).rows[0].v;
+  }
+  const reserve = (key: string) =>
+    value("select reserve_creation($1,$2,'My pet','private',false) v", [member, key]);
+  assert.equal(await reserve(first), "reserved");
+  assert.equal(await reserve(first), "processing");
+  assert.equal(await reserve(second), "busy");
+  assert.equal(await value("select finish_creation($1,$2,null) v", [member, first]), true);
+  assert.equal(await reserve(second), "reserved");
+  await value("select finish_creation($1,$2,'{}') v", [member, second]);
+  assert.equal(await reserve("90000000-0000-4000-8000-000000000003"), "insufficient");
+  await db.query(
+    "select credit_purchase($1,'session-test',2),credit_purchase($1,'session-test',2)",
+    [member],
   );
+  assert.equal(await value("select points v from creator_accounts where user_id=$1", [member]), 2);
+  for (const spend of [false, true, true])
+    assert.equal(await value("select clean_access($1,$2,$3) v", [member, first, spend]), spend);
+  assert.equal(await value("select points v from creator_accounts where user_id=$1", [member]), 1);
+  await db.query("select sync_subscription('a','b',$1,now()+interval '1 hour',2)", [member]);
+  assert.equal(await value("select clean_access($1,$2,false) v", [member, second]), true);
+  await db.query("select sync_subscription('a','b',$1,now()-interval '1 hour',3)", [member]);
+  assert.equal(await value("select clean_access($1,$2,false) v", [member, second]), false);
+  for (const r of ["anon", "authenticated"])
+    await role(r, member, async () => {
+      await assert.rejects(db.query("select * from creations"), /permission denied/);
+      await assert.rejects(
+        db.query("select credit_purchase($1,'fake',999)", [member]),
+        /permission denied/,
+      );
+    });
 });

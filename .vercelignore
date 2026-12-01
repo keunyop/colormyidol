@@ -1,0 +1,15 @@
+.git
+.next
+.data
+.tools
+.env*
+test-results
+tests
+content/stars
+content/demo-originals
+content/demo-catalog.json
+docs
+tsconfig.tsbuildinfo
+
+node_modules
+playwright-report

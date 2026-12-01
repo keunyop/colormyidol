@@ -3,21 +3,13 @@ import { createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { site } from "./config";
-import { getFreshArtwork } from "./catalog";
+import { accessibleArtwork } from "./catalog";
 import { serviceClient } from "./supabase/service";
 import { readPrivate } from "./assets/storage";
+import { cleanAccess, currentUser, findCreation } from "./creator";
 import { hash } from "./assets/raster";
 import type { Artwork, AssetManifest, PageSize } from "./types";
 
-// A future subscription policy can replace this interface; no client-supplied premium flag.
-export interface EntitlementPolicy {
-  authorize(page: Artwork): Promise<{ variant: "free" }>;
-}
-export const freeOnly: EntitlementPolicy = {
-  async authorize() {
-    return { variant: "free" };
-  },
-};
 const demoLimits = new Map<string, { hits: number; expires: number }>();
 export async function consumeLimit(
   request: Request,
@@ -56,10 +48,15 @@ export async function assetManifest(page: Artwork): Promise<AssetManifest> {
   if (site.demo)
     return JSON.parse(
       await readFile(
-        path.join(process.cwd(), ".data/demo", page.id, page.asset_version, "manifest.json"),
+        path.join(process.cwd(), ".data/studio", page.id, page.asset_version, "manifest.json"),
         "utf8",
       ),
     );
+  if (page.creation) {
+    const row = await findCreation(page.id, (await currentUser())?.id);
+    if (!row) throw new Error("Unavailable creation.");
+    return row.manifest as AssetManifest;
+  }
   const { data, error } = await serviceClient()
     .from("asset_versions")
     .select("manifest")
@@ -70,11 +67,19 @@ export async function assetManifest(page: Artwork): Promise<AssetManifest> {
   return data.manifest as AssetManifest;
 }
 export async function readPublicDerivative(page: Artwork, name: string) {
-  if (!["free-letter.pdf", "free-a4.pdf", "preview.webp", "og.png"].includes(name))
+  if (
+    !/^(preview\.webp|colored-preview\.webp|original-preview\.webp|og\.png|free-(?:(?:original|colored)-)?(?:a4|letter)\.pdf)$/.test(
+      name,
+    )
+  )
     throw new Error("Private asset access is denied.");
+  return readDerivative(page, name);
+}
+async function readDerivative(page: Artwork, name: string) {
   const manifest = await assetManifest(page);
+  if (!manifest.files[name]) throw new Error("Version unavailable.");
   const bytes = site.demo
-    ? await readFile(path.join(process.cwd(), ".data/demo", page.id, page.asset_version, name))
+    ? await readFile(path.join(process.cwd(), ".data/studio", page.id, page.asset_version, name))
     : await readPrivate(manifest.files[name]);
   if (hash(bytes) !== manifest.hashes[name])
     throw new Error("The prepared asset failed its integrity check.");
@@ -89,11 +94,20 @@ export async function countDownload(id: string, prepared: boolean) {
   // Aggregate analytics must not block a guest's printable. No visitor identifiers logged.
   if (error) console.warn("Aggregate download counter unavailable.");
 }
-export async function authorizeDownload(id: string, size: PageSize) {
-  const page = await getFreshArtwork(id);
-  if (!page) return null;
-  const { variant } = await freeOnly.authorize(page);
-  return { page, name: `${variant}-${size}.pdf` };
+export async function authorizeDownload(id: string, size: PageSize, kind = "line") {
+  const page = await accessibleArtwork(id);
+  if (
+    !page ||
+    !["line", "colored", "original"].includes(kind) ||
+    (kind === "colored" && !page.hasColoredPreview) ||
+    (kind === "original" && !page.hasOriginalPreview)
+  )
+    return null;
+  const user = await currentUser();
+  const access = user && (await cleanAccess(user.id, id));
+  const name =
+    [access ? "clean" : "free", ...(kind === "line" ? [] : [kind]), size].join("-") + ".pdf";
+  return { page, name, read: () => readDerivative(page, name) };
 }
 export const privateHeaders = {
   "Cache-Control": "private, no-store, max-age=0",

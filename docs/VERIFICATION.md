@@ -1,3 +1,7 @@
+# Earlier verification record
+
+The tests below describe the Phase 1 build. Current release verification runs against the studio catalog, creator schema and Stripe entitlements described in [deployment setup](DEPLOYMENT.md).
+
 # Verification record
 
 Verified locally on October 30, 2026, with Node 24.13.0 on Windows. This record describes completed checks, not an assertion that unconfigured external services have passed.

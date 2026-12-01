@@ -8,7 +8,7 @@ Create a collection with original useful guidance, then a draft with a descripti
 
 Record the source/owner, actual evidence (grant text or a private document reference, parties and date), permitted transformation and distribution, monetization limits, attribution, expiry, and territory. A checkbox alone is not evidence. Review recognizable people, names, logos, and trademarks separately from photo permissions. The public catalog is worldwide, so territory-restricted sources are blocked in Phase 1. An expiry removes public access through RLS even if an operator forgets to manually unpublish.
 
-Do not scrape social networks, competitor drawings, album/press photographs, official logos, or film characters. A fan-art disclaimer does not replace clearance. Do not use material whose required branding is inconsistent with a future watermark-free product promise. Record noncommercial restrictions accurately; Phase 1 contains no monetization, and enabling paid features later requires a fresh rights review.
+Do not scrape social networks, competitor drawings, album/press photographs, official logos, or film characters. A fan-art disclaimer does not replace clearance. Do not use material whose required branding is inconsistent with a future watermark-free product promise. Record noncommercial restrictions accurately; Downloads can be unlocked with points or a subscription. Review the commercial distribution rights before publication.
 
 Private evidence can be recorded as detailed text or a reference to an operator-controlled private document. There is no public evidence attachment endpoint. Never paste credentials into evidence fields.
 
@@ -44,4 +44,4 @@ Unpublish before editing a live page. New catalog/search/detail/sitemap requests
 
 Archive keeps private evidence and audit history for operator review. It is not permanent deletion. Set an organizational retention policy for sources, evidence, provider outputs, job records, and backups before launch. Deletion is an operator maintenance operation using trusted tools; do not remove evidence needed for an active concern. Rate-limit rows expire within 10/15 minutes and are deleted on the next limiter or worker recovery run. Daily aggregates are retained until the operator prunes them and contain no visitor IPs.
 
-The included seed importer creates **unreviewed private demo drafts** with `is_demo=true`. It does not invent approvals, and demo records cannot enter the production public RLS catalog even if marked published. Keep actual production editorial content separate.
+The studio seed importer creates private editorial drafts from the fictional reference set in content/studio. Inspect all three images and approve the associated rights record before publishing. See DEPLOYMENT.md for the current production flow.

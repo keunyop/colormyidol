@@ -1,0 +1,142 @@
+{
+  "collections": [
+    {
+      "id": "20400000-0000-4000-8000-000000000001",
+      "slug": "kpop",
+      "title": "K-pop Inspired",
+      "description": "Give a fictional stage singer a new concert outfit, from her ribboned hair buns to her denim jacket.",
+      "category": "kpop",
+      "aliases": [
+        "K-pop Inspired"
+      ]
+    },
+    {
+      "id": "20400000-0000-4000-8000-000000000002",
+      "slug": "sports",
+      "title": "Sports Inspired",
+      "description": "Choose a jersey color for a fictional footballer holding his ball before the opening whistle.",
+      "category": "sports",
+      "aliases": [
+        "Sports Inspired"
+      ]
+    },
+    {
+      "id": "20400000-0000-4000-8000-000000000003",
+      "slug": "babies",
+      "title": "Cute Babies",
+      "description": "A baby in soft overalls holds a wooden star. Try peach, sunny yellow and a warm neutral for the toy.",
+      "category": "babies",
+      "aliases": [
+        "Cute Babies"
+      ]
+    },
+    {
+      "id": "20400000-0000-4000-8000-000000000004",
+      "slug": "pets",
+      "title": "Pets & Animals",
+      "description": "Bring a cheerful corgi to life with soft fur colors and a bright bandana of your own design.",
+      "category": "pets",
+      "aliases": [
+        "Pets & Animals"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "10400000-0000-4000-8000-000000000001",
+      "slug": "lilac-encore",
+      "title": "Lilac Encore",
+      "description": "Give a fictional stage singer a new concert outfit, from her ribboned hair buns to her denim jacket.",
+      "difficulty": "Detailed",
+      "style": "Portrait",
+      "member": "",
+      "tags": [
+        "K-pop Inspired",
+        "lilac",
+        "encore"
+      ],
+      "aliases": [],
+      "collectionSlugs": [
+        "kpop"
+      ],
+      "published_at": "2026-11-30T00:00:04Z",
+      "sourceFile": "content/studio/lilac-encore-line.png",
+      "coloredSourceFile": "content/studio/lilac-encore-colored.png",
+      "originalFile": "content/studio/lilac-encore-original.png",
+      "attribution": "AI-generated studio reference"
+    },
+    {
+      "id": "10400000-0000-4000-8000-000000000002",
+      "slug": "match-day",
+      "title": "Match Day",
+      "description": "Choose a jersey color for a fictional footballer holding his ball before the opening whistle.",
+      "difficulty": "Medium",
+      "style": "Portrait",
+      "member": "",
+      "tags": [
+        "Sports Inspired",
+        "match",
+        "day"
+      ],
+      "aliases": [],
+      "collectionSlugs": [
+        "sports"
+      ],
+      "published_at": "2026-11-30T00:00:03Z",
+      "sourceFile": "content/studio/match-day-line.png",
+      "coloredSourceFile": "content/studio/match-day-colored.png",
+      "originalFile": "content/studio/match-day-original.png",
+      "attribution": "AI-generated studio reference"
+    },
+    {
+      "id": "10400000-0000-4000-8000-000000000003",
+      "slug": "little-star",
+      "title": "Little Star",
+      "description": "A baby in soft overalls holds a wooden star. Try peach, sunny yellow and a warm neutral for the toy.",
+      "difficulty": "Easy",
+      "style": "Portrait",
+      "member": "",
+      "tags": [
+        "Cute Babies",
+        "little",
+        "star"
+      ],
+      "aliases": [],
+      "collectionSlugs": [
+        "babies"
+      ],
+      "published_at": "2026-11-30T00:00:02Z",
+      "sourceFile": "content/studio/little-star-line.png",
+      "coloredSourceFile": "content/studio/little-star-colored.png",
+      "originalFile": "content/studio/little-star-original.png",
+      "attribution": "AI-generated studio reference"
+    },
+    {
+      "id": "10400000-0000-4000-8000-000000000004",
+      "slug": "bandana-corgi",
+      "title": "Bandana Corgi",
+      "description": "Bring a cheerful corgi to life with soft fur colors and a bright bandana of your own design.",
+      "difficulty": "Easy",
+      "style": "Portrait",
+      "member": "",
+      "tags": [
+        "Pets & Animals",
+        "bandana",
+        "corgi"
+      ],
+      "aliases": [
+        "animal",
+        "dog",
+        "puppy"
+      ],
+      "collectionSlugs": [
+        "pets"
+      ],
+      "published_at": "2026-11-30T00:00:01Z",
+      "sourceFile": "content/studio/bandana-corgi-line.png",
+      "coloredSourceFile": "content/studio/bandana-corgi-colored.png",
+      "originalFile": "content/studio/bandana-corgi-original.png",
+      "attribution": "AI-generated studio reference"
+    }
+  ]
+}

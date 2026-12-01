@@ -22,7 +22,7 @@ export function filterCatalog(catalog: Catalog, filters: Filters): Artwork[] {
     if (filters.style && p.style !== filters.style) return false;
     if (filters.collection && !p.collectionSlugs.includes(filters.collection)) return false;
     const collections = catalog.collections.filter((c) => p.collectionSlugs.includes(c.slug));
-    if (filters.category && !collections.some((c) => c.category === filters.category)) return false;
+    if (filters.category && !collections.some((c) => c.category === filters.category || (filters.category === "pets" && c.category === "animals"))) return false;
     const haystack = normalize(
       [
         p.title,

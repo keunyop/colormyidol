@@ -4,8 +4,9 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (url && key) {
+  if (process.env.DEMO_MODE !== "true" && url && key) {
     const db = createServerClient(url, key, {
+      cookieOptions: { name: "colormyidol-auth" },
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll(values) {
@@ -21,4 +22,15 @@ export async function proxy(request: NextRequest) {
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }
-export const config = { matcher: ["/admin/:path*", "/api/admin/:path*"] };
+export const config = {
+  matcher: [
+    "/admin/:path*",
+    "/api/admin/:path*",
+    "/account/:path*",
+    "/api/creations/:path*",
+    "/creations/:path*",
+    "/api/billing/checkout",
+    "/api/billing/portal",
+    "/api/downloads/:path*",
+  ],
+};

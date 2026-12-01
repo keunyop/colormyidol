@@ -15,6 +15,7 @@ export function SearchForm({
       className={compact ? "search-form compact" : "search-form"}
       role="search"
     >
+      {filters.category && <input type="hidden" name="category" value={filters.category} />}
       <div className="search-input">
         <Icon name="search" />
         <label htmlFor={compact ? "home-search" : "catalog-search"} className="sr-only">
@@ -26,7 +27,7 @@ export function SearchForm({
           name="q"
           defaultValue={filters.q}
           maxLength={120}
-          placeholder="Search an artist, a style, a little inspiration…"
+          placeholder="Search coloring pages"
         />
       </div>
       {!compact && (

@@ -44,16 +44,20 @@ export default async function CollectionPage({
       <Breadcrumbs
         items={[
           {
-            label: collection.category === "kpop" ? "K-pop" : "Pop stars",
-            href:
-              collection.category === "kpop" ? "/kpop-coloring-pages" : "/pop-star-coloring-pages",
+            label:
+              collection.category === "kpop"
+                ? "K-pop"
+                : collection.category === "sports"
+                  ? "Sports"
+                  : "Pop stars",
+            href: `/search?category=${collection.category}`,
           },
           { label: collection.title },
         ]}
       />
       <div className="collection-heading">
         <div>
-          <p className="eyebrow violet">THE COLLECTION · {result.total} PRINTABLES</p>
+          <p className="eyebrow">The collection · {result.total} printables</p>
           <h1>{collection.title}</h1>
           <p>{collection.description}</p>
           <p className="fine-print">

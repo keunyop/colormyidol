@@ -106,7 +106,14 @@ do {
     }
     const manifest = await storePrepared(
       job.page_id,
-      await prepareAssets(output, rights?.attribution || ""),
+      await prepareAssets(
+        output,
+        rights?.attribution || "",
+        rights?.colored_key ? await readPrivate(rights.colored_key) : undefined,
+        rights?.share_original && rights.source_key
+          ? await readPrivate(rights.source_key)
+          : undefined,
+      ),
     );
     await check(
       db.rpc("finish_job", {

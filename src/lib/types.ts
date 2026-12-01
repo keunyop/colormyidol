@@ -19,12 +19,18 @@ export interface Artwork {
   asset_version: string;
   status: PageStatus;
   attribution: string;
+  previewWidth?: number;
+  previewHeight?: number;
+  hasColoredPreview?: boolean;
+  hasOriginalPreview?: boolean;
+  creation?: boolean;
+  sourceCredit?: { author: string; url: string; license: string; licenseUrl: string };
 }
 export interface Collection {
   id: string;
   slug: string;
   title: string;
-  category: "kpop" | "pop";
+  category: "kpop" | "pop" | "sports" | "babies" | "pets" | "animals";
   description: string;
   aliases: string[];
 }

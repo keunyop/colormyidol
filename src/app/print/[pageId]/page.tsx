@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getArtwork } from "@/lib/catalog";
+import { accessibleArtwork } from "@/lib/catalog";
 import { sizeSchema, uuid } from "@/lib/validation";
 import { PrintViewer } from "@/components/print-viewer";
 export const dynamic = "force-dynamic";
@@ -12,21 +12,23 @@ export default async function Print({
   searchParams,
 }: {
   params: Promise<{ pageId: string }>;
-  searchParams: Promise<{ size?: string }>;
+  searchParams: Promise<{ size?: string; kind?: string }>;
 }) {
   const { pageId } = await params;
   const size = sizeSchema.safeParse((await searchParams).size || "letter");
   if (!uuid.safeParse(pageId).success || !size.success) notFound();
-  const p = await getArtwork(pageId);
+  const kind = (await searchParams).kind || "line";
+  if (!["line", "original", "colored"].includes(kind)) notFound();
+  const p = await accessibleArtwork(pageId);
   if (!p) notFound();
   return (
     <div className="container page-space">
       <h1>Print: {p.title}</h1>
       <p>
-        {size.data === "letter" ? "US Letter · 8.5 × 11 inches" : "A4 · 210 × 297 mm"} · Free
-        watermarked PDF
+        {size.data === "letter" ? "US Letter · 8.5 × 11 inches" : "A4 · 210 × 297 mm"} · Printable
+        PDF
       </p>
-      <PrintViewer url={`/api/downloads/${p.id}?size=${size.data}&inline=1`} />
+      <PrintViewer url={`/api/downloads/${p.id}?size=${size.data}&inline=1&kind=${kind}`} />
     </div>
   );
 }

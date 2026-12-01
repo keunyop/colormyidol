@@ -36,7 +36,12 @@ export interface ImageEditingProvider {
 }
 export class ProviderUnavailable extends Error {}
 export class OpenAIImageEditor implements ImageEditingProvider {
-  async edit(input: Buffer, settings: GenerationSettings) {
+  async edit(
+    input: Buffer,
+    settings: GenerationSettings,
+    prompt = transformationPrompt(settings),
+    timeout = 300_000,
+  ) {
     if (!process.env.OPENAI_API_KEY)
       throw new ProviderUnavailable(
         "OPENAI_API_KEY is missing. Import line art instead, or configure the provider.",
@@ -45,13 +50,13 @@ export class OpenAIImageEditor implements ImageEditingProvider {
     const client = new OpenAI({
       apiKey: process.env.OPENAI_API_KEY,
       maxRetries: 0,
-      timeout: 300_000,
+      timeout,
     });
     const { data, request_id } = await client.images
       .edit({
         model: settings.model,
         image: await toFile(input, "permitted-source.png", { type: "image/png" }),
-        prompt: transformationPrompt(settings),
+        prompt,
         quality: settings.quality,
         size: settings.size,
         output_format: "png",
