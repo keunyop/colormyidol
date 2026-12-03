@@ -28,10 +28,9 @@ test("a card carries its version into the PDF and print view", async ({ page }) 
   await card.getByRole("button", { name: "Original image" }).focus();
   await page.keyboard.press("Space");
   await card.locator(".card-copy").click();
-  await expect(page.getByRole("button", { name: "Original image", exact: true })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(
+    page.locator(".detail-preview").getByRole("button", { name: "Original image", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   const preview = page.locator(".detail-preview");
   await preview.getByRole("radio", { name: /A4/ }).check();
   const file = page.waitForEvent("download");
@@ -44,7 +43,7 @@ test("a card carries its version into the PDF and print view", async ({ page }) 
   await page.route("**/api/downloads/**", (r) => r.fulfill({ status: 503 }));
   await page.goto(print!);
   await expect(page.getByText(/Colored version · A4/)).toBeVisible();
-  await expect(page.getByRole("alert")).toContainText("could not be loaded");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("could not be loaded");
   await page.unroute("**/api/downloads/**");
   await page.getByRole("button", { name: "Retry PDF" }).click();
   await expect(page.locator("iframe")).toHaveAttribute("title", "Colored version PDF preview");
