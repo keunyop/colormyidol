@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { currentUser, cleanAccess, findCreation } from "@/lib/creator";
 import { uuid } from "@/lib/validation";
@@ -12,6 +13,11 @@ export default async function Creation({ params }: { params: Promise<{ id: strin
   const url = "/api/previews/" + id;
   return (
     <section className="container page-space account">
+      {user && (
+        <Link className="text-link" href="/account">
+          ← My library
+        </Link>
+      )}
       <h1>{row.title}</h1>
       <DetailArtworkPreview
         id={id}

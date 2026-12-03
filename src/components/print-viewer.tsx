@@ -1,19 +1,24 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-export function PrintViewer({ url }: { url: string }) {
+export function PrintViewer({ url, label }: { url: string; label: string }) {
   const frame = useRef<HTMLIFrameElement>(null);
+  const [attempt, retry] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [source, setSource] = useState<string>();
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("Your browser may show its own PDF print controls.");
+  const [message, setMessage] = useState("");
   useEffect(() => {
+    setError("");
+    setSource(undefined);
+    setLoaded(false);
+    setMessage("");
     const controller = new AbortController();
     let objectUrl: string | undefined;
     async function load() {
       try {
         const response = await fetch(url, { cache: "no-store", signal: controller.signal });
         if (!response.ok || !response.headers.get("content-type")?.includes("application/pdf")) {
-          throw new Error("This printable is unavailable. Return to the catalog and try again.");
+          throw new Error("The PDF could not be loaded. Try again or open it in a new tab.");
         }
         const blob = await response.blob();
         if (controller.signal.aborted) return;
@@ -29,7 +34,7 @@ export function PrintViewer({ url }: { url: string }) {
       controller.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [url]);
+  }, [url, attempt]);
   function print() {
     if (!loaded) {
       window.open(source || url, "_blank", "noopener");
@@ -58,10 +63,13 @@ export function PrintViewer({ url }: { url: string }) {
           Open PDF
         </a>
       </div>
-      <p role="status">{message}</p>
+      <p role="status">{message || (!source && !error ? "Loading PDF…" : "")}</p>
       {error && (
         <p className="error-message" role="alert">
-          {error}
+          {error}{" "}
+          <button className="button secondary" onClick={() => retry(attempt + 1)}>
+            Retry PDF
+          </button>
         </p>
       )}
       {source && (
@@ -69,13 +77,13 @@ export function PrintViewer({ url }: { url: string }) {
           ref={frame}
           onLoad={() => setLoaded(true)}
           src={source}
-          title="Authorized watermarked printable PDF"
+          title={label + " PDF preview"}
           className="pdf-viewer"
         />
       )}
       <p>
-        Check the selected paper size and use “Fit to printable area.” A print dialog opening does
-        not confirm a completed print.
+        Match your printer’s paper size to the PDF. Choose “Fit to printable area” if the edges are
+        clipped.
       </p>
     </>
   );

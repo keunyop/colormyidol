@@ -23,7 +23,7 @@ export default async function Account({
     return (
       <section className="container page-space account">
         <h1>My account</h1>
-        <p>Sign in to turn a photo into a coloring page and keep it in your library.</p>
+        <p>Sign in to save your photo projects. Family photos start private.</p>
         {message && <p role="status">{message}</p>}
         {site.demo || !databaseConfigured ? (
           <p>
@@ -38,7 +38,14 @@ export default async function Account({
             </label>
             <label>
               Password
-              <input name="password" type="password" required minLength={8} maxLength={128} />
+              <input
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                required
+                minLength={8}
+                maxLength={128}
+              />
             </label>
             <button name="intent" value="signin" className="button">
               Sign in
@@ -73,40 +80,49 @@ export default async function Account({
       <h1>My account</h1>
       <p>{user.email}</p>
       {message && <p role="status">{message}</p>}
-      <p>
-        <strong>{account.data?.points || 0} points</strong> ·{" "}
-        {account.data?.free_used ? "Free conversion used" : "One free conversion available"} ·{" "}
-        {sub.data && Date.parse(sub.data.valid_until) > Date.now()
-          ? "Subscription active"
-          : "Free plan"}
-      </p>
-      {billingReady() ? (
-        <form action="/api/billing/checkout" method="post">
-          <button name="kind" value="points">
-            Buy {packPoints} points
-          </button>{" "}
-          <button name="kind" value="subscription">
-            Subscribe
-          </button>
-        </form>
-      ) : (
-        <p>Point purchases and subscriptions will be available when billing opens.</p>
-      )}
-      {sub.data && (
-        <form action="/api/billing/portal" method="post">
-          <button>Manage subscription</button>
-        </form>
-      )}
+      <details className="account-plan">
+        <summary>Plan and points · {account.data?.points || 0} points</summary>
+        <p>
+          <strong>{account.data?.points || 0} points</strong> ·{" "}
+          {account.data?.free_used ? "Free conversion used" : "One free conversion available"} ·{" "}
+          {sub.data && Date.parse(sub.data.valid_until) > Date.now()
+            ? "Subscription active"
+            : "Free plan"}
+        </p>
+        {billingReady() ? (
+          <form action="/api/billing/checkout" method="post">
+            <button name="kind" value="points">
+              Buy {packPoints} points
+            </button>{" "}
+            <button name="kind" value="subscription">
+              Subscribe
+            </button>
+          </form>
+        ) : (
+          <p>Point purchases and subscriptions will be available when billing opens.</p>
+        )}
+        {sub.data && (
+          <form action="/api/billing/portal" method="post">
+            <button>Manage subscription</button>
+          </form>
+        )}
+      </details>
       <h2>My library</h2>
-      <Link href="/#upload">Create a coloring page</Link>
+      <Link className="button" href="/#upload">
+        Create a coloring page
+      </Link>
       {pages.data.length === 0 ? (
-        <p>Your saved pages will appear here.</p>
+        <p className="library-empty">
+          Your library is empty. Create a page from a photo to save it here.
+        </p>
       ) : (
-        <ul>
+        <ul className="library-list">
           {pages.data.map((p) => (
             <li key={p.id}>
               {p.status === "ready" ? <Link href={"/creations/" + p.id}>{p.title}</Link> : p.title}{" "}
-              · {p.status} · {p.visibility}
+              <small>
+                {p.status} · {p.visibility === "private" ? "Private library" : "Public gallery"}
+              </small>
               {p.status === "ready" && p.visibility === "public" && (
                 <form action={makePrivate}>
                   <input type="hidden" name="id" value={p.id} />

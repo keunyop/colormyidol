@@ -19,15 +19,20 @@ export function DownloadActions({
 }) {
   const [clean, setClean] = useState(initialClean);
   const [size, setSize] = useState<PageSize>("letter");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [downloadedSize, setDownloadedSize] = useState<PageSize | null>(null);
+  const [operation, setOperation] = useState<"download" | "unlock" | null>(null);
+  const busy = operation !== null;
+  const [failure, setFailure] = useState({ endpoint: "", message: "" });
+  const [downloaded, setDownloaded] = useState("");
   const endpoint = `/api/downloads/${id}?size=${size}&kind=${kind}`;
+  const error = failure.endpoint === endpoint ? failure.message : "";
+  function setError(message: string) {
+    setFailure({ endpoint, message });
+  }
   async function download() {
     if (busy) return;
-    setBusy(true);
+    setOperation("download");
     setError("");
-    setDownloadedSize(null);
+    setDownloaded("");
     try {
       const response = await fetch(endpoint, { cache: "no-store" });
       if (!response.ok) {
@@ -41,18 +46,17 @@ export function DownloadActions({
       a.download = `${slug}-${kind}-${size}-colormyidol.pdf`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
-      setDownloadedSize(size);
+      setDownloaded(endpoint);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Download unavailable.");
     } finally {
-      setBusy(false);
+      setOperation(null);
     }
   }
   return (
     <div className="download-actions">
       <div className="download-heading">
-        <h2>Make this page yours</h2>
-        <span>{label}</span>
+        <h2>Download or print</h2>
       </div>
       <fieldset disabled={busy}>
         <legend>Choose your paper size</legend>
@@ -66,7 +70,7 @@ export function DownloadActions({
                 checked={size === value}
                 onChange={() => {
                   setSize(value);
-                  setDownloadedSize(null);
+                  setDownloaded("");
                   setError("");
                 }}
               />
@@ -86,7 +90,9 @@ export function DownloadActions({
         aria-busy={busy}
       >
         <Icon name="download" />
-        {busy ? "Preparing your download…" : `Download ${label.toLowerCase()} PDF`}
+        {operation === "download"
+          ? "Preparing your download…"
+          : `Download ${label.toLowerCase()} PDF`}
       </button>
       <a
         className="button secondary print-button"
@@ -106,7 +112,7 @@ export function DownloadActions({
             type="button"
             disabled={busy}
             onClick={async () => {
-              setBusy(true);
+              setOperation("unlock");
               setError("");
               try {
                 const result = await fetch("/api/downloads/" + id + "/unlock", { method: "POST" });
@@ -115,7 +121,7 @@ export function DownloadActions({
               } catch (e) {
                 setError(e instanceof Error ? e.message : "Unlock failed.");
               } finally {
-                setBusy(false);
+                setOperation(null);
               }
             }}
           >
@@ -125,10 +131,10 @@ export function DownloadActions({
           <a href="/account">Sign in for watermark-free downloads</a>
         ))}
       <p className="download-status" role="status">
-        {busy
-          ? "Getting your PDF ready…"
-          : downloadedSize
-            ? `Your ${downloadedSize === "a4" ? "A4" : "US Letter"} PDF is ready. Check your browser’s downloads to open it.`
+        {operation === "unlock"
+          ? "Unlocking all versions…"
+          : downloaded === endpoint
+            ? `Your ${size === "a4" ? "A4" : "US Letter"} PDF is ready. Open the ${label.toLowerCase()} from your downloads.`
             : ""}
       </p>
       {error && (

@@ -12,7 +12,7 @@ export function ArtCard({ page, priority = false }: { page: Artwork; priority?: 
       difficulty={page.difficulty}
       lineUrl={previewUrl(page)}
       coloredUrl={page.hasColoredPreview ? previewUrl(page) + "&format=colored" : undefined}
-      originalUrl={page.hasOriginalPreview ? previewUrl(page)+"&format=original" : undefined}
+      originalUrl={page.hasOriginalPreview ? previewUrl(page) + "&format=original" : undefined}
       width={page.previewWidth ?? 900}
       height={page.previewHeight ?? 1175}
       priority={priority}
@@ -20,7 +20,13 @@ export function ArtCard({ page, priority = false }: { page: Artwork; priority?: 
   );
 }
 
-export function ArtworkGrid({ pages }: { pages: Artwork[] }) {
+export function ArtworkGrid({
+  pages,
+  catalogEmpty = false,
+}: {
+  pages: Artwork[];
+  catalogEmpty?: boolean;
+}) {
   return pages.length ? (
     <div className="image-grid">
       {pages.map((page, i) => (
@@ -29,11 +35,18 @@ export function ArtworkGrid({ pages }: { pages: Artwork[] }) {
     </div>
   ) : (
     <div className="empty-state">
-      <Icon name="search" size={36} />
-      <h2>No pages found just yet</h2>
-      <p>Try a different name, a shorter search, or fewer filters.</p>
-      <Link className="button secondary" href="/search">
-        Explore all coloring pages
+      <h2>
+        {catalogEmpty
+          ? "The gallery is waiting for its first page"
+          : "No pages match this selection"}
+      </h2>
+      <p>
+        {catalogEmpty
+          ? "Published coloring pages will appear here. You can also start with your own photo."
+          : "Try a broader search or browse the full catalog."}
+      </p>
+      <Link className="button secondary" href={catalogEmpty ? "/#upload" : "/search"}>
+        {catalogEmpty ? "Start with a photo" : "Explore all coloring pages"}
       </Link>
     </div>
   );

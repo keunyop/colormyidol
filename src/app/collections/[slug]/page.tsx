@@ -44,12 +44,14 @@ export default async function CollectionPage({
       <Breadcrumbs
         items={[
           {
-            label:
-              collection.category === "kpop"
-                ? "K-pop"
-                : collection.category === "sports"
-                  ? "Sports"
-                  : "Pop stars",
+            label: {
+              kpop: "K-pop",
+              pop: "Pop stars",
+              sports: "Sports",
+              babies: "Babies",
+              pets: "Pets",
+              animals: "Animals",
+            }[collection.category],
             href: `/search?category=${collection.category}`,
           },
           { label: collection.title },
@@ -57,16 +59,15 @@ export default async function CollectionPage({
       />
       <div className="collection-heading">
         <div>
-          <p className="eyebrow">The collection · {result.total} printables</p>
+          <p className="eyebrow">
+            {result.total} {result.total === 1 ? "printable" : "printables"}
+          </p>
           <h1>{collection.title}</h1>
           <p>{collection.description}</p>
-          <p className="fine-print">
-            Choose a page below, then select US Letter or A4. Each free PDF includes a small
-            ColorMyIdol watermark.
-          </p>
         </div>
         {result.items[0] && (
           <img
+            className="collection-cover"
             src={previewUrl(result.items[0])}
             width="180"
             height="235"
@@ -82,13 +83,7 @@ export default async function CollectionPage({
         pages={result.pages}
       />
       <aside className="advice">
-        <h2>Make this collection your own</h2>
-        <p>
-          Try a shared palette across the collection, or give every outfit its own color story.
-          Start with the larger shapes before working on smaller details.
-        </p>
-        <Link href="/printing-guide">Get a clean, well-sized print →</Link>
-        <h3>Keep exploring</h3>
+        <h2>More collections</h2>
         <div className="quick-links">
           {catalog.collections
             .filter((c) => c.slug !== slug)

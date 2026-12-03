@@ -135,9 +135,16 @@ export function PhotoUploader({ signedIn }: { signedIn: boolean }) {
         </Link>
       )}
       <small>
+        {!signedIn &&
+          file &&
+          "This preview stays on this device. Choose your photo again after signing in. "}
         First conversion free. Each additional conversion uses one point or an active subscription.
       </small>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p className="error-message" role="alert">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

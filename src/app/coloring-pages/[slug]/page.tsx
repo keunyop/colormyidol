@@ -18,7 +18,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       )
     : {};
 }
-export default async function Detail({ params }: { params: Promise<{ slug: string }> }) {
+export default async function Detail({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ version?: string }>;
+}) {
   const p = await getArtwork((await params).slug);
   if (!p) notFound();
   const catalog = await getCatalog();
@@ -40,18 +46,6 @@ export default async function Detail({ params }: { params: Promise<{ slug: strin
         ]}
       />
       <div className="detail-grid">
-        <DetailArtworkPreview
-          id={p.id}
-          slug={p.slug}
-          signedIn={!!user}
-          clean={!!user && (await cleanAccess(user.id, p.id))}
-          originalUrl={p.hasOriginalPreview ? previewUrl(p) + "&format=original" : undefined}
-          title={p.title}
-          lineUrl={previewUrl(p)}
-          coloredUrl={p.hasColoredPreview ? previewUrl(p) + "&format=colored" : undefined}
-          width={p.previewWidth ?? 900}
-          height={p.previewHeight ?? 1175}
-        />
         <div className="detail-info">
           <h1>{p.title}</h1>
           <div className="detail-badges">
@@ -71,7 +65,7 @@ export default async function Detail({ params }: { params: Promise<{ slug: strin
                 <a href={p.sourceCredit.url} target="_blank" rel="noreferrer">
                   Original photo
                 </a>
-                {" ? "}
+                {" · "}
                 <a href={p.sourceCredit.licenseUrl} target="_blank" rel="noreferrer">
                   {p.sourceCredit.license}
                 </a>
@@ -81,16 +75,31 @@ export default async function Detail({ params }: { params: Promise<{ slug: strin
             <p className="fine-print">{p.attribution}</p>
           ) : null}
         </div>
+        <DetailArtworkPreview
+          initialVersion={(await searchParams).version}
+          id={p.id}
+          slug={p.slug}
+          signedIn={!!user}
+          clean={!!user && (await cleanAccess(user.id, p.id))}
+          originalUrl={p.hasOriginalPreview ? previewUrl(p) + "&format=original" : undefined}
+          title={p.title}
+          lineUrl={previewUrl(p)}
+          coloredUrl={p.hasColoredPreview ? previewUrl(p) + "&format=colored" : undefined}
+          width={p.previewWidth ?? 900}
+          height={p.previewHeight ?? 1175}
+        />
       </div>
-      <section className="section">
-        <div className="section-heading">
-          <h2>More coloring pages</h2>
-          <Link className="text-link" href="/search">
-            Explore all pages →
-          </Link>
-        </div>
-        <ArtworkGrid pages={related} />
-      </section>
+      {related.length > 0 && (
+        <section className="section">
+          <div className="section-heading">
+            <h2>More coloring pages</h2>
+            <Link className="text-link" href="/search">
+              Explore all pages →
+            </Link>
+          </div>
+          <ArtworkGrid pages={related} />
+        </section>
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

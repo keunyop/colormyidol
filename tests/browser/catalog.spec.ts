@@ -71,7 +71,7 @@ test("search aliases, categories, empty results, keyboard access and missing pag
   await page.goto("/search?category=sports");
   await expect(page.locator(".art-card")).toHaveCount(1);
   await page.goto("/search?q=absent-giraffe");
-  await expect(page.getByRole("heading", { name: "No pages found just yet" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No pages match this selection" })).toBeVisible();
   const result = await page.goto("/coloring-pages/does-not-exist");
   expect(result?.status()).toBe(404);
   await page.goto("/");

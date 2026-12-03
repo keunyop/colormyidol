@@ -21,14 +21,22 @@ export default async function Print({
   if (!["line", "original", "colored"].includes(kind)) notFound();
   const p = await accessibleArtwork(pageId);
   if (!p) notFound();
+  const version =
+    kind === "original"
+      ? "Original image"
+      : kind === "colored"
+        ? "Colored version"
+        : "Coloring page";
   return (
     <div className="container page-space">
       <h1>Print: {p.title}</h1>
       <p>
-        {size.data === "letter" ? "US Letter · 8.5 × 11 inches" : "A4 · 210 × 297 mm"} · Printable
-        PDF
+        {version} · {size.data === "letter" ? "US Letter · 8.5 × 11 inches" : "A4 · 210 × 297 mm"}
       </p>
-      <PrintViewer url={`/api/downloads/${p.id}?size=${size.data}&inline=1&kind=${kind}`} />
+      <PrintViewer
+        label={version}
+        url={`/api/downloads/${p.id}?size=${size.data}&inline=1&kind=${kind}`}
+      />
     </div>
   );
 }

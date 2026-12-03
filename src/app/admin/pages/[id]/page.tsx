@@ -75,9 +75,14 @@ export default async function Editor({
       )}
       {query.notice && (
         <p role="status" className="success-message">
-          Changes saved. Publication still requires all reviews and outputs.
+          Changes saved. Current status: {page.status}.
         </p>
       )}
+      <nav className="workflow-nav" aria-label="Artwork review steps">
+        <a href="#rights">Rights review</a>
+        <a href="#proof">Print proof</a>
+        <a href="#publication">Publication</a>
+      </nav>
       {locked && (
         <p className="admin-notice">
           Unpublish or restore this page before editing metadata, rights, or assets.
@@ -170,7 +175,7 @@ export default async function Editor({
         </form>
       </section>
       <section className="admin-panel">
-        <h2>2. Source & rights review</h2>
+        <h2 id="rights">2. Source & rights review</h2>
         <p>
           Record actual evidence and scope. A checkbox or fan-art disclaimer is not permission.
           Photo permissions and recognizable people, names, logos, or trademarks need separate
@@ -352,7 +357,7 @@ export default async function Editor({
         </section>
       </div>
       <section className="admin-panel">
-        <h2>4. Preview & human review</h2>
+        <h2 id="proof">4. Preview & human review</h2>
         {current ? (
           <>
             <p>
@@ -420,15 +425,15 @@ export default async function Editor({
         )}
       </section>
       <section className="admin-panel">
-        <h2>5. Publication</h2>
+        <h2 id="publication">5. Publication</h2>
         <p>
           Rights evidence, valid scope, current assets, required attribution, and all six human
           checks must pass. Demo records never enter the production catalog.
         </p>
         <div className="admin-actions">
           {[
-            ["approve", "Approve"],
-            ["publish", "Publish"],
+            ["approve", "Approve for publication"],
+            ["publish", "Publish to public gallery"],
             ["unpublish", "Unpublish"],
             ["archive", "Archive"],
             ["restore", "Restore to draft"],
@@ -448,7 +453,8 @@ export default async function Editor({
         </p>
       </section>
       <section className="admin-panel">
-        <h2>Generation & preparation history</h2>
+        <h2>Generation &amp; preparation history</h2>
+        {!jobs.data.length && <p>No jobs have been queued for this artwork.</p>}
         {jobs.data.map((j) => (
           <div key={j.id} className="small-tip">
             <p>

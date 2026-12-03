@@ -45,7 +45,9 @@ export default async function Admin({
               </button>
             </form>
           )}
-          <p className="fine-print">Studio access requires an administrator invitation.</p>
+          <Link className="text-link" href="/account">
+            Go to my photo library
+          </Link>
         </div>
       </div>
     );
@@ -93,7 +95,12 @@ export default async function Admin({
         </strong>
         . {site.demo && "The public catalog is currently showing local development demos."}
       </p>
-      <div className="admin-panel">
+      <nav className="workflow-nav" aria-label="Studio tasks">
+        <a href="#artwork">Review artwork</a>
+        <a href="#new-draft">Start a draft</a>
+        <a href="#jobs">Check jobs</a>
+      </nav>
+      <div id="artwork" className="admin-panel">
         <h2>Artwork</h2>
         <div className="admin-table-wrap">
           <table className="admin-table">
@@ -126,7 +133,7 @@ export default async function Admin({
       </div>
       <div className="admin-grid">
         <section className="admin-panel">
-          <h2>Start a draft</h2>
+          <h2 id="new-draft">Start a draft</h2>
           <form className="admin-form" action="/api/admin/mutate" method="post">
             <input type="hidden" name="action" value="create" />
             <label>
@@ -185,7 +192,8 @@ export default async function Admin({
         </section>
       </div>
       <section className="admin-panel">
-        <h2>Recent jobs</h2>
+        <h2 id="jobs">Recent jobs</h2>
+        {!jobs.data.length && <p>No generation or export jobs yet.</p>}
         <p className="fine-print">
           Run the operator worker to process pending jobs. Failed ambiguous generations require
           billing review before any retry.

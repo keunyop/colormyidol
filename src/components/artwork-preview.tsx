@@ -9,9 +9,11 @@ type Props = {
   originalUrl?: string;
   width: number;
   height: number;
+  initialVersion?: string;
 };
 function Gallery({
   card,
+  difficulty,
   priority = false,
   id,
   slug,
@@ -20,6 +22,7 @@ function Gallery({
   ...props
 }: Props & {
   card?: boolean;
+  difficulty?: string;
   priority?: boolean;
   id?: string;
   slug: string;
@@ -31,9 +34,15 @@ function Gallery({
     { key: "colored", label: "Colored version", src: props.coloredUrl },
     { key: "original", label: "Original image", src: props.originalUrl },
   ].filter((s) => !!s.src);
-  const [index, select] = useState(0),
+  const [index, select] = useState(() =>
+      Math.max(
+        0,
+        slides.findIndex((s) => s.key === props.initialVersion),
+      ),
+    ),
     [failed, setFailed] = useState(false);
   const slide = slides[index] || slides[0];
+  const detailUrl = "/coloring-pages/" + slug + (index ? "?version=" + slide.key : "");
   const photo = (
     <img
       src={slide.src}
@@ -51,14 +60,18 @@ function Gallery({
     <>
       <div className={card ? "art-frame" : "detail-art"}>
         {card ? (
-          <Link className="art-link" href={"/coloring-pages/" + slug}>
+          <Link className="art-link" href={detailUrl}>
             {photo}
           </Link>
         ) : (
           photo
         )}
       </div>
-      {failed && <p role="alert">Image unavailable.</p>}
+      {failed && (
+        <p className="preview-error" role="alert">
+          Preview unavailable. Select a version to try again.
+        </p>
+      )}
       <div className="version-dots" role="group" aria-label={"Image versions of " + props.title}>
         {slides.map((s, i) => (
           <button
@@ -73,10 +86,16 @@ function Gallery({
             }}
           >
             <span />
+            {!card && <small>{s.label}</small>}
           </button>
         ))}
-        {!card && <small aria-live="polite">{slide.label}</small>}
       </div>
+      {card && (
+        <Link href={detailUrl} className="card-copy">
+          <h3>{props.title}</h3>
+          <p className="card-bottom">{difficulty} · Free PDF</p>
+        </Link>
+      )}
       {id && (
         <DownloadActions
           id={id}
@@ -99,11 +118,7 @@ export function ArtworkCardPreview({
       className="art-card"
       style={{ "--art-ratio": props.width / props.height } as CSSProperties}
     >
-      <Gallery {...props} card />
-      <Link href={"/coloring-pages/" + props.slug} className="card-copy">
-        <h3>{props.title}</h3>
-        <p className="card-bottom">{difficulty} · Free PDF</p>
-      </Link>
+      <Gallery {...props} difficulty={difficulty} card />
     </article>
   );
 }
@@ -112,7 +127,7 @@ export function DetailArtworkPreview(
 ) {
   return (
     <div className="detail-preview">
-      <Gallery {...props} priority />
+      <Gallery key={props.id + (props.initialVersion || "line")} {...props} priority />
     </div>
   );
 }
